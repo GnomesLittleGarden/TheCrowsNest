@@ -1,37 +1,56 @@
-# Crow Nest — the Seedspiracy field journal
+# Seedspiracy Grow Journal (Netlify edition)
 
-Crow Nest is a separate public grow journal for Seedspiracy. It has a relaxed, earthy, slightly psychedelic/grunge visual identity and is designed to feel like an actual field notebook rather than a corporate dashboard.
+Live grow clocks, watering reminders, photo evidence and private notes.
+Visitors read it. Only you (with your password) can add or delete anything.
 
-## Public site
-- Current grow cards and progress.
-- Published field notes with filters for watering, feeding, lighting and observations.
-- Longer Underground posts for gear notes, experiments, behind-the-scenes and lessons learned.
-- Featured YouTube videos embedded on the site.
-- A separate **Next Up** queue for ranking the next upgrades in order.
-- The **Tinker Bench** for grow upgrade ideas, status tracking and moderated discussion.
-- Playing-card suits and court-card details, with red/black harlequin diamonds and rough zine styling.
-- Direct links to the complete SeedSpiracy YouTube library: videos, Shorts, livestreams and playlists.
-- Visitors do not need accounts.
+- Website: `public/`
+- Backend: `netlify/functions/api.mjs` (one Netlify Function)
+- Your data and photos: Netlify Blobs (built into Netlify, nothing to set up)
 
-## Private publishing
-The “MY BACK POCKET” button opens the private admin sign-in. Once authenticated and allow-listed as an admin, the owner can create, edit and delete:
-- Grows and grow stages.
-- Field notes, measurements and photos.
-- Underground articles and long-form notes.
-- Featured YouTube videos.
+## Put it live (about 10 minutes)
 
-Items are saved as drafts until “Publish this” is checked. Publishing updates the public website through Supabase. Images upload to the crow-nest-media storage bucket.
+1. **Put this folder on GitHub.** Create a new private repo and upload everything
+   in this folder (not `node_modules`, it isn't included).
+2. **Netlify > Add new site > Import an existing project**, pick that repo.
+   Leave build settings alone: `netlify.toml` already has them.
+3. **Set your password.** Site configuration > Environment variables > add
+   `ADMIN_PASSWORD` with a long password. Then Deploys > Trigger deploy > Deploy site,
+   so the function picks it up. Until you do this, login is switched off.
+4. **Use your domain.** Site configuration > Domain management > add your domain.
+   If it's currently attached to another Netlify site, remove it there first.
+   HTTPS is automatic.
+5. Open your site, click **Eyes only**, log in, then open **Site settings** and add
+   your YouTube channel link, tagline and email signup link.
 
-## Important: finish the one-time cloud connection
-The front end and database policies are prepared, but **shared posting is not live until Supabase is connected**. The browser-only/localStorage demo has been removed to avoid pretending an edit is visible to everyone when it is not.
+Command line instead of GitHub:
 
-Follow SETUP.md. The updated SQL also includes the Tinker Bench and moderated visitor discussion. You will need a Supabase project, then the project URL and public publishable/anon key. The key is designed to be used in a browser; never use a service_role or secret key in config.js.
+    npm install -g netlify-cli
+    netlify login
+    netlify init
+    netlify env:set ADMIN_PASSWORD "your long password"
+    netlify deploy --prod
 
-## Files
-- index.html — public site and admin interface.
-- config.js — Supabase public connection settings (blank until configured).
-- supabase-schema.sql — tables, security policies, admin allow-list and public image bucket.
-- SETUP.md — exact one-time setup instructions.
+Please deploy with GitHub or the CLI. Drag-and-drop deploys may not install the
+function's dependency.
 
-## Hosting
-GitHub Pages deploys the static site from the main branch using .github/workflows/pages.yml.
+## Things to know
+
+- **Free plan limits.** Netlify's free plan has a monthly credit allowance that
+  functions and storage draw from. Photos are cached hard (a year, in browsers and
+  Netlify's CDN) and the public data is cached for 30 seconds, so a visitor spike
+  should mostly hit the cache. Check Netlify's Usage page after a big video.
+- **No backup button yet.** Your journal lives in Netlify Blobs, not in GitHub.
+  Don't rely on it as your only copy of photos you care about.
+- **Log out everywhere:** change `ADMIN_PASSWORD` and redeploy.
+- **Security:** login is rate limited (8 wrong tries per 15 minutes), the session
+  cookie is HttpOnly, uploads must be real images (5 MB max, photos are shrunk in your
+  browser first), and private notes are only sent to a logged-in owner.
+
+## Try it on your computer first (optional)
+
+Install Node 18+, then in this folder:
+
+    npm run local
+
+Open http://localhost:3000. The first run prints a password. This preview keeps its own
+data in a local `data/` folder, separate from your live site. (`npx netlify dev` also works.)
